@@ -13,7 +13,9 @@ creation_dossier = os.path.join(chemin_dossier, "Projet")
 creation_input = os.path.join (creation_dossier,"input")
 creation_output = os.path.join (creation_dossier,"output")
 creation_images = os.path.join (creation_dossier,"images")
-accès_fichier_sortie = os.path.join (creation_output,'fichier_sorti.csv')
+accès_fichier_sortie_courbe = os.path.join (creation_output,'fichier_sorti.csv')
+accès_fichier_sortie_violon_cecal = os.path.join (creation_output, 'violon_cecal.csv')
+accès_fichier_sortie_violon_ileal = os.path.join (creation_output, 'violon_ileal.csv')
 accès_copy = os.path.join(creation_input, 'copy.csv')
 accès_courbe_fecal = os.path.join(creation_images,'courbe fecal.png')
 accès_violon_cecal = os.path.join(creation_images, 'violon cecal.png')
@@ -28,7 +30,7 @@ chemin_accès =str(input("Entrez le chemin d'accès de votre fichier de données
 copy = shutil.copy2(chemin_accès, accès_copy)
 
 
-fd2 = open(accès_fichier_sortie,"w")
+fd2 = open(accès_fichier_sortie_courbe,"w")
 valeurs_utiles = ['mouse_id','sample_type','treatment','experimental_day','counts_live_bacteria_per_wet_g']
 ligne = ';'.join(valeurs_utiles)
 fd2.write(ligne+'\n') 
@@ -92,7 +94,7 @@ for mouse_number in range (1, 1000):
 
         line = fd.readline()
     fd.close()
- 
+fd2.close() 
 
 
 
@@ -108,6 +110,17 @@ cecal_plb = []
 ileal_abx = []
 ileal_plb = []
 
+fd3 = open(accès_fichier_sortie_violon_cecal,"w")
+valeurs_utiles1 = ['mouse_id','sample_type','treatment','experimental_day','counts_live_bacteria_per_wet_g']
+ligne = ';'.join(valeurs_utiles1)
+fd3.write(ligne+'\n') 
+
+fd4 = open(accès_fichier_sortie_violon_ileal,"w")
+valeurs_utiles2 = ['mouse_id','sample_type','treatment','experimental_day','counts_live_bacteria_per_wet_g']
+ligne = ';'.join(valeurs_utiles2)
+fd4.write(ligne+'\n')
+
+
 fd = open(chemin_accès, "r")
 # skip first line
 line = fd.readline()
@@ -121,9 +134,9 @@ while line != '':
     #process only for cecal samples
     if data [2] == 'cecal':
         value = math.log10(float(data[8]))
-        valeurs_utiles = [data[4],data[2],data[5],data[7],data[8]]
-        ligne = ';'.join(valeurs_utiles)
-        fd2.write(ligne+'\n')
+        valeurs_utiles1 = [data[4],data[2],data[5],data[7],data[8]]
+        ligne = ';'.join(valeurs_utiles1)
+        fd3.write(ligne+'\n')
         if data[5] == "ABX":
             cecal_abx.append(value)
         else:
@@ -132,9 +145,9 @@ while line != '':
     #process only for ileal samples
     if data [2] == 'ileal':
         value = math.log10(float(data[8]))
-        valeurs_utiles = [data[4],data[2],data[5],data[7],data[8]]
-        ligne = ';'.join(valeurs_utiles)
-        fd2.write(ligne+'\n')
+        valeurs_utiles2 = [data[4],data[2],data[5],data[7],data[8]]
+        ligne = ';'.join(valeurs_utiles2)
+        fd4.write(ligne+'\n')
         if data[5] == "ABX":
             ileal_abx.append(value)
         else:
@@ -143,7 +156,9 @@ while line != '':
     line = fd.readline()
 
 fd.close()
-fd2.close()
+fd3.close()
+fd4.close()
+
 
 #draw curve
 figure, axis = plt.subplots()
