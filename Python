@@ -53,12 +53,7 @@ figure, axis = plt.subplots()
 
 for mouse_number in range (1, 1000):
     #assigning an ID to each mouse
-    if mouse_number<10:
-        mouse_id = f"ABX00{mouse_number}"
-    elif mouse_number<100:
-        mouse_id = f"ABX0{mouse_number}"
-    else:
-        mouse_id = f"ABX{mouse_number}"
+    mouse_id = f"ABX{mouse_number:03d}"
         
     #creation of data lists used to place points on the graph
     x = []
