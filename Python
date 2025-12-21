@@ -1,4 +1,4 @@
-
+#import libraries
 from matplotlib import pyplot as plt
 import math
 import shutil
@@ -6,39 +6,53 @@ import os
 import matplotlib.patches as mpatches
 import numpy as np
 
+#asks the user where to store the files 
+folder_path = str(input("Entrez le chemin de l'emplacement où vous voulez créer votre dossier:\n"))
 
-chemin_dossier = str(input("Entrez le chemin de l'emplacement où vous voulez créer votre dossier:\n"))
+#association of the general file name with its location
+file_creation = os.path.join(folder_path, "Project")
 
-creation_dossier = os.path.join(chemin_dossier, "Projet")
-creation_input = os.path.join (creation_dossier,"input")
-creation_output = os.path.join (creation_dossier,"output")
-creation_images = os.path.join (creation_dossier,"images")
-accès_fichier_sortie_courbe = os.path.join (creation_output,'fichier_sorti.csv')
-accès_fichier_sortie_violon_cecal = os.path.join (creation_output, 'violon_cecal.csv')
-accès_fichier_sortie_violon_ileal = os.path.join (creation_output, 'violon_ileal.csv')
-accès_copy = os.path.join(creation_input, 'copy.csv')
-accès_courbe_fecal = os.path.join(creation_images,'courbe fecal.png')
-accès_violon_cecal = os.path.join(creation_images, 'violon cecal.png')
-accès_violon_ileal = os.path.join(creation_images, 'violon ileal.png')
+#association of subfolder names with their location in the "Projet" file
+input_creation = os.path.join (file_creation,"Input")
+output_creation = os.path.join (file_creation,"Output")
+images_creation = os.path.join (file_creation,"Images")
+
+#association of the names of output files with their location in the “Output” subfolder
+access_fecal_graphic_output_file = os.path.join (output_creation,'Fecal_graphic_output_file.csv')
+access_cecal_violin_graphic_output_file = os.path.join (output_creation, 'Cecal_violin_graphic_output_file.csv')
+access_ileal_violin_graphic_output_file = os.path.join (output_creation, 'Ileal_violin_graphic_output_file.csv')
+
+#association of the name of the input file copy with its location in the “Input” subfolder
+access_copy_input_file = os.path.join(input_creation, 'Copy_input_file.csv')
+
+#association of the names of the graphics with their location in the “Images” subfolder
+access_fecal_graphic = os.path.join(images_creation,'Fecal_graphic.png')
+access_cecal_violin_graphic = os.path.join(images_creation, 'Cecal_violin_graphic.png')
+access_ileal_violin_graphic = os.path.join(images_creation, 'Ileal_violin_graphic.png')
+
+#creating subfolders and the main folder
+os.makedirs(input_creation,exist_ok=True)
+os.makedirs(output_creation,exist_ok=True)
+os.makedirs(images_creation,exist_ok=True)
+
+#asks the user for the path to the input file to be processed
+input_file_path =str(input("Entrez le chemin d'accès de votre fichier de données:\n"))
+input_file_copy = shutil.copy2(input_file_path, access_copy_input_file)
 
 
-os.makedirs(creation_input,exist_ok=True)
-os.makedirs(creation_output,exist_ok=True)
-os.makedirs(creation_images,exist_ok=True)
+#data processing for the “Fecal” graph
 
-chemin_accès =str(input("Entrez le chemin d'accès de votre fichier de données:\n"))
-copy = shutil.copy2(chemin_accès, accès_copy)
+#open the data output file for the “Fecal” graph in write mode
+fd2 = open(access_fecal_graphic_output_file,"w")
+values_used_fecal = ['Mouse_id','Sample_type','Treatment','Experimental_day','Counts_live_bacteria_per_wet_g']
+line = ';'.join(values_used_fecal)
+fd2.write(line+'\n') 
 
-
-fd2 = open(accès_fichier_sortie_courbe,"w")
-valeurs_utiles = ['mouse_id','sample_type','treatment','experimental_day','counts_live_bacteria_per_wet_g']
-ligne = ';'.join(valeurs_utiles)
-fd2.write(ligne+'\n') 
-
+#opening the drawing window and spaces for the axes for the “Fecal” graph
 figure, axis = plt.subplots()
 
-
 for mouse_number in range (1, 1000):
+    #assigning an ID to each mouse
     if mouse_number<10:
         mouse_id = f"ABX00{mouse_number}"
     elif mouse_number<100:
@@ -46,13 +60,12 @@ for mouse_number in range (1, 1000):
     else:
         mouse_id = f"ABX{mouse_number}"
         
-    
-    
+    #creation of data lists used to place points on the graph
     x = []
     y = []
     
-    
-    fd = open(chemin_accès, "r")
+    #opening the input file in read mode
+    fd = open(input_file_path, "r")
     # skip first line
     line = fd.readline()
     #retrieve first data line (2nd line)
@@ -63,65 +76,72 @@ for mouse_number in range (1, 1000):
         data = line.split(";")
         #filter by mouse ID
         if data[4] == mouse_id:
+            #color coding based on treatment
             if data [5] == "ABX":
                 c = 'red'
             else:
                 c = 'blue'
             #process only for fecal samples
             if data[2] == 'fecal':
-                xvalue = float (data[7])
+                #addition of graphic coordinates to the corresponding lists
+                xvalue = float (data[7]) 
                 yvalue = math.log10(float(data[8]))
                 x.append(xvalue)
                 y.append(yvalue)
                 
                 #draw curve
                 axis.grid(True)
-                nom_groupe = data [5]
+                group_name = data [5]
+                #recovery of the elements needed to build the legend
                 handles,labels = axis.get_legend_handles_labels()
-                if nom_groupe not in labels:
+                #prevent duplicates in the caption
+                if group_name not in labels:
                     axis.plot(x, y, color = c,label = data[5])
                 else:
                     axis.plot(x, y, color = c)
                 
+                #formatting of the “Fecal” graph
                 plt.title('Fecal live bacteria')
-                plt.xlabel('Washout day')
+                plt.xlabel('Washout day') 
                 plt.ylabel('log10(live bacteria/wet g)')
                 plt.legend(loc="best")
 
-                valeurs_utiles = [data[4],data[2],data[5],data[7],data[8]]
-                ligne = ';'.join(valeurs_utiles)
-                fd2.write(ligne+'\n')        
+                #writing the values used in the output file
+                values_used_fecal = [data[4],data[2],data[5],data[7],data[8]]
+                line = ';'.join(values_used_fecal)
+                fd2.write(line+'\n')        
 
+        #reading the next line
         line = fd.readline()
+        
+#files closure
     fd.close()
 fd2.close() 
 
+#saving the “Fecal” graph
+figure.savefig(access_fecal_graphic, dpi=200)
 
+#data processing for “Ileal” and “Cecal” violin graphs
 
-figure.savefig(accès_courbe_fecal, dpi=200)
-
-
-
-
-
-
+#creation of data lists used to place points on graphs
 cecal_abx = []
 cecal_plb = []
 ileal_abx = []
 ileal_plb = []
 
-fd3 = open(accès_fichier_sortie_violon_cecal,"w")
-valeurs_utiles1 = ['mouse_id','sample_type','treatment','experimental_day','counts_live_bacteria_per_wet_g']
-ligne = ';'.join(valeurs_utiles1)
-fd3.write(ligne+'\n') 
+#opening data output files for “Ileal” and “Cecal” graphs in write mode
+fd3 = open(access_cecal_violin_graphic_output_file,"w")
+values_used_cecal = ['Mouse_id','Sample_type','Treatment','Experimental_day','Counts_live_bacteria_per_wet_g']
+line = ';'.join(values_used_cecal)
+fd3.write(line+'\n') 
 
-fd4 = open(accès_fichier_sortie_violon_ileal,"w")
-valeurs_utiles2 = ['mouse_id','sample_type','treatment','experimental_day','counts_live_bacteria_per_wet_g']
-ligne = ';'.join(valeurs_utiles2)
-fd4.write(ligne+'\n')
+fd4 = open(access_ileal_violin_graphic_output_file,"w")
+values_used_ileal = ['Mouse_id','Sample_type','Treatment','Experimental_day','Counts_live_bacteria_per_wet_g']
+line = ';'.join(values_used_ileal)
+fd4.write(line+'\n')
 
-
-fd = open(chemin_accès, "r")
+#opening the input file in read mode
+fd = open(input_file_path, "r")
 # skip first line
 line = fd.readline()
 #retrieve first data line (2nd line)
@@ -133,65 +153,105 @@ while line != '':
     
     #process only for cecal samples
     if data [2] == 'cecal':
-        value = math.log10(float(data[8]))
-        valeurs_utiles1 = [data[4],data[2],data[5],data[7],data[8]]
-        ligne = ';'.join(valeurs_utiles1)
-        fd3.write(ligne+'\n')
+      #adding graphic coordinates to the output file
+        y_value = math.log10(float(data[8]))
+        values_used_cecal = [data[4],data[2],data[5],data[7],data[8]]
+        line = ';'.join(values_used_cecal)
+        fd3.write(line+'\n')
+        #addition of graphic coordinates to the corresponding lists and separation according to processing
         if data[5] == "ABX":
-            cecal_abx.append(value)
+            cecal_abx.append(y_value)
         else:
-            cecal_plb.append(value)
+            cecal_plb.append(y_value)
             
     #process only for ileal samples
     if data [2] == 'ileal':
-        value = math.log10(float(data[8]))
-        valeurs_utiles2 = [data[4],data[2],data[5],data[7],data[8]]
-        ligne = ';'.join(valeurs_utiles2)
-        fd4.write(ligne+'\n')
+      #adding graphic coordinates to the output file
+        y_value = math.log10(float(data[8]))
+        values_used_ileal = [data[4],data[2],data[5],data[7],data[8]]
+        line = ';'.join(values_used_ileal)
+        fd4.write(line+'\n')
+        #addition of graphic coordinates to the corresponding lists and separation according to processing
         if data[5] == "ABX":
-            ileal_abx.append(value)
+            ileal_abx.append(y_value)
         else:
-            ileal_plb.append(value)
+            ileal_plb.append(y_value)
             
+    #reading the next line
     line = fd.readline()
 
+#files closure
 fd.close()
 fd3.close()
 fd4.close()
 
 
-#draw curve
+#opening of the drawing window and spaces for the axes for the “Cecal” graph
 figure, axis = plt.subplots()
+
+#creation of the violin chart with visible median
 violon = axis.violinplot([cecal_abx, cecal_plb], showmedians = True)
+
+#color of the violin
 violon['bodies'][0].set_facecolor('orange')
+
+#adding a horizontal grid
 axis.grid(axis = 'y')
+
+#avoid overlapping points
 x_abx = np.random.normal(1, 0.04, size = len(cecal_abx))
 axis.scatter(x_abx, cecal_abx, color = 'orange', s=10, alpha=0.7)
 x_plb = np.random.normal(2, 0.04, size = len(cecal_plb))
 axis.scatter(x_plb, cecal_plb, color = 'blue', s=10, alpha=0.4)
+
+#formatting of the “Cecal” graph
 plt.title('Cecal live bacteria')
 plt.xlabel('Treatment')
 plt.ylabel('log10(live bacteria/wet g)')
+
+#customization of captions
 patch_abx = mpatches.Patch(color='orange', label = 'ABX')
 patch_plb = mpatches.Patch(color='blue', label = 'Placebo')
 axis.legend(handles = [patch_abx, patch_plb])
 
-figure.savefig(accès_violon_cecal, dpi=200)
+#remove the values from the x-axis
+axis.set_xticks([])
+
+#saving the “Cecal” graph
+figure.savefig(access_cecal_violin_graphic, dpi=200)
 
 
+
+#opening of the drawing window and spaces for the axes for the "Ileal" graph
 figure, axis1 = plt.subplots()
+
+#creation of the violin chart with visible median
 violon1 = axis1.violinplot([ileal_abx, ileal_plb], showmedians = True)
+
+#color of the violin
 violon1['bodies'][0].set_facecolor('orange')
+
+#adding a horizontal grid
 axis1.grid(axis = 'y')
+
+#avoid overlapping points
 x_abx1 = np.random.normal(1, 0.04, size = len(ileal_abx))
 axis1.scatter(x_abx1, ileal_abx, color = 'orange', s=10, alpha=0.7)
 x_plb1 = np.random.normal(2, 0.04, size = len(ileal_plb))
 axis1.scatter(x_plb1, ileal_plb, color = 'blue', s=10, alpha=0.4)
+
+#formatting of the "Ileal"" graph
 plt.title('Ileal live bacteria')
 plt.xlabel('Treatment')
 plt.ylabel('log10(live bacteria/wet g)')
+
+#customization of captions
 patch_abx1 = mpatches.Patch(color='orange', label = 'ABX')
 patch_plb1 = mpatches.Patch(color='blue', label = 'Placebo')
 axis1.legend(handles = [patch_abx1, patch_plb1])
    
-figure.savefig(accès_violon_ileal, dpi=200)
+#remove the values from the x-axis
+axis.set_xticks([])
+
+#saving the "Ileal" graph
+figure.savefig(access_ileal_violin_graphic, dpi=200)
