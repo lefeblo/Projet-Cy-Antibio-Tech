@@ -12,7 +12,7 @@ folder_path = str(input("Entrez le chemin de l'emplacement où vous voulez crée
 #association of the general file name with its location
 file_creation = os.path.join(folder_path, "Project")
 
-#association of subfolder names with their location in the "Projet" file
+#association of subfolder names with their location in the "Project" file
 input_creation = os.path.join (file_creation,"Input")
 output_creation = os.path.join (file_creation,"Output")
 images_creation = os.path.join (file_creation,"Images")
